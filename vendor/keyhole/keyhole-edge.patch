@@ -1,0 +1,86 @@
+From dadd002b3d6e60b0b49a0d7af8305c6b98262953 Mon Sep 17 00:00:00 2001
+From: edge <edge@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 12:50:31 +0100
+Subject: [PATCH] Edge staff build: Edge Blockbook default, no inline script
+
+---
+ index.html            | 9 +--------
+ public/theme-init.js  | 7 +++++++
+ src/lib/networks.ts   | 6 +++---
+ src/state/settings.ts | 2 +-
+ 4 files changed, 12 insertions(+), 12 deletions(-)
+ create mode 100644 public/theme-init.js
+
+diff --git a/index.html b/index.html
+index bb0eed7..4a52e95 100644
+--- a/index.html
++++ b/index.html
+@@ -4,14 +4,7 @@
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <meta name="referrer" content="no-referrer" />
+-    <script>
+-      // Apply the saved theme before first paint (see src/state/theme.ts).
+-      try {
+-        var t = localStorage.getItem('keyhole.theme');
+-        document.documentElement.dataset.theme =
+-          t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+-      } catch (e) {}
+-    </script>
++    <script src="%BASE_URL%theme-init.js"></script>
+     <title>Keyhole — Bitcoin address reuse scanner</title>
+     <meta
+       name="description"
+diff --git a/public/theme-init.js b/public/theme-init.js
+new file mode 100644
+index 0000000..e8776c7
+--- /dev/null
++++ b/public/theme-init.js
+@@ -0,0 +1,7 @@
++// Apply the saved theme before first paint (see src/state/theme.ts).
++// External file so the page works under a CSP without 'unsafe-inline' scripts.
++try {
++  var t = localStorage.getItem('keyhole.theme');
++  document.documentElement.dataset.theme =
++    t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
++} catch (e) {}
+diff --git a/src/lib/networks.ts b/src/lib/networks.ts
+index 8da95eb..1e4d168 100644
+--- a/src/lib/networks.ts
++++ b/src/lib/networks.ts
+@@ -57,7 +57,7 @@ export const NETWORKS: Record<NetworkId, NetworkDef> = {
+       { label: 'blockstream.info', url: 'https://blockstream.info/api' },
+       { label: 'Local mempool (Umbrel / Start9)', url: 'http://localhost:3006/api' },
+     ],
+-    explorer: 'https://mempool.space',
++    explorer: 'https://btc-eu1.edge.app',
+     electrumPresets: [
+       { server: 'electrum.blockstream.info:50002', tls: true, note: 'Blockstream' },
+       { server: 'electrum.emzy.de:50002', tls: true, note: 'Emzy (Fulcrum)' },
+@@ -68,8 +68,8 @@ export const NETWORKS: Record<NetworkId, NetworkDef> = {
+       { server: '127.0.0.1:50001', tls: false, note: 'Your own node' },
+     ],
+     blockbookPresets: [
+-      { label: 'Trezor', url: 'https://btc1.trezor.io' },
+-      { label: 'Trezor', url: 'https://btc2.trezor.io' },
++      { label: 'Edge EU', url: 'https://btc-eu1.edge.app' },
++      { label: 'Edge US West', url: 'https://btc-wusa1.edge.app' },
+     ],
+     coinType: 0,
+     genesis: '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f',
+diff --git a/src/state/settings.ts b/src/state/settings.ts
+index fb1d34c..79e1958 100644
+--- a/src/state/settings.ts
++++ b/src/state/settings.ts
+@@ -30,7 +30,7 @@ const ids = Object.keys(NETWORKS) as NetworkId[];
+ 
+ export const DEFAULT_SETTINGS: Settings = {
+   network: 'mainnet',
+-  backend: 'esplora',
++  backend: 'blockbook',
+   esploraUrl: Object.fromEntries(ids.map((n) => [n, NETWORKS[n].esplora])) as Record<NetworkId, string>,
+   electrum: Object.fromEntries(
+     ids.map((n) => {
+-- 
+2.43.0
+

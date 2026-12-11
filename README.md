@@ -38,6 +38,8 @@ production hosts and protected paths:
 - `/` — main EdgeTools directory
 - `/support/` — legacy Help Center and Support Staff handoff
 - `/support/staff/datecalc/` — protected DateCalc
+- `/staff/keyhole/`: protected Keyhole BTC address reuse scanner (vendored; see
+  `vendor/keyhole/SOURCE.md`)
 - `/balance/`, `/fio/`, `/token/`, `/status/`, `/orders/` — public tool previews
 - `/staff/` — company-wide Staff hub; local preview does not simulate Google
   login

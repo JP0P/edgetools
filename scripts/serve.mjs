@@ -8,6 +8,7 @@ import { build } from './build.mjs'
 import { handlePublicStatus } from '../worker/public-status.js'
 import { handlePublicToken } from '../worker/public-token.js'
 import { handlePublicOrders } from '../worker/public-orders.js'
+import { keyholeCsp } from '../worker/support-staff.js'
 
 const args = process.argv.slice(2)
 
@@ -51,6 +52,12 @@ function chooseOutput(request) {
     supportHost && (requestUrl.pathname === '/staff' || requestUrl.pathname.startsWith('/staff/'))
   const staffHost = hostname === 'staff.edgetools.app' || hostname.startsWith('staff.')
   const staffPath = requestUrl.pathname === '/staff' || requestUrl.pathname.startsWith('/staff/')
+
+  // Keyhole's prebuilt bundle uses absolute /staff/keyhole/ asset URLs (its production path).
+  const keyholeAssetPath = !staffHost && requestUrl.pathname.startsWith('/staff/keyhole/')
+  if (keyholeAssetPath) {
+    return { outputRoot: supportStaffOutput, pathname: requestUrl.pathname.replace(/^\/staff(?=\/)/, '') }
+  }
 
   if (localSupportStaffPath || hostedSupportStaffPath) {
     const pathname = localSupportStaffPath
@@ -140,7 +147,10 @@ const server = createServer(async (request, response) => {
   const { filePath, statusCode } = await findResponseFile(outputRoot, pathname)
   const contentType = contentTypes.get(extname(filePath).toLowerCase()) ?? 'application/octet-stream'
 
+  // Mirror the production CSP on Keyhole so a local test also checks its connect-src limits.
+  const keyholePage = outputRoot === supportStaffOutput && pathname.startsWith('/keyhole/')
   response.writeHead(statusCode, {
+    ...(keyholePage ? { 'Content-Security-Policy': keyholeCsp } : {}),
     'Cache-Control': 'no-store',
     'Content-Type': contentType,
     'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -161,6 +171,7 @@ server.listen(port, host, () => {
   console.log(`BTC balance history preview: http://${displayHost}:${port}/balance/`)
   console.log(`Support preview: http://${displayHost}:${port}/support/`)
   console.log(`DateCalc preview: http://${displayHost}:${port}/support/staff/datecalc/`)
+  console.log(`Keyhole preview: http://${displayHost}:${port}/staff/keyhole/`)
   console.log(`Staff hub preview: http://${displayHost}:${port}/staff/`)
   console.log(`QA staff preview: http://${displayHost}:${port}/staff/qa/`)
   console.log(`Support staff preview: http://${displayHost}:${port}/support/staff/`)

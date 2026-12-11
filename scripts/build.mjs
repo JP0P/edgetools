@@ -362,6 +362,8 @@ export async function build() {
     { assetPrefix: '.', current: 'supportStaff', mode: 'staff' }
   )
   await cp(resolve(repositoryRoot, 'apps', 'datecalc'), resolve(supportStaffOutput, 'datecalc'), { recursive: true })
+  // Keyhole is a vendored, prebuilt bundle (see vendor/keyhole/SOURCE.md); copy it verbatim.
+  await cp(resolve(repositoryRoot, 'apps', 'keyhole'), resolve(supportStaffOutput, 'keyhole'), { recursive: true })
   await renderTemplate(
     resolve(repositoryRoot, 'apps', 'datecalc', 'index.html'),
     resolve(supportStaffOutput, 'datecalc', 'index.html'),

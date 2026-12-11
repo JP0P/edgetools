@@ -7,9 +7,9 @@ const privateHeaders = {
   'X-Robots-Tag': 'noindex, nofollow'
 }
 
-export function privateResponse(response) {
+export function privateResponse(response, overrides = {}) {
   const headers = new Headers(response.headers)
-  for (const [name, value] of Object.entries(privateHeaders)) headers.set(name, value)
+  for (const [name, value] of Object.entries({ ...privateHeaders, ...overrides })) headers.set(name, value)
 
   return new Response(response.body, {
     status: response.status,
