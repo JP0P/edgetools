@@ -7,6 +7,7 @@ apps/
   hub/        edgetools.app
   support/    support.edgetools.app
   datecalc/   support.edgetools.app/staff/datecalc (protected)
+  keyhole/    support.edgetools.app/staff/keyhole (protected, vendored prebuilt bundle)
   fio/        edgetools.app/fio
   token/      edgetools.app/token
   status/     edgetools.app/status
@@ -54,6 +55,16 @@ the ignored local review file `config/staff-targets.local.json`. Their URLs do
 not live in public source. Missing destinations render as disabled cards rather
 than guessed links. The only non-HTTPS exception is the exact internal Jenkins
 origin, which is useful only on the Edge network and contains no credentials.
+
+Keyhole (a Bitcoin address reuse and exposed-public-key scanner) is the one
+vendored third-party tool. `apps/keyhole/` holds a reproducible prebuilt bundle of
+upstream `callebtc/keyhole` plus the small Edge patch in `vendor/keyhole/`; the build
+copies it verbatim to `dist/support-staff/keyhole/`. `vendor/keyhole/SOURCE.md`
+records the upstream commit, the security review, the rebuild steps and the file
+checksums that `test/keyhole.test.mjs` enforces. The Support Staff Worker gives only
+the `/staff/keyhole/` route a CSP whose `connect-src` allows Edge's two BTC Blockbook
+WebSockets plus `mempool.space` and `blockstream.info`, so a scanned xpub's addresses
+cannot be sent to any other host.
 
 ## Boundaries
 
