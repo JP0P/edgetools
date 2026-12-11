@@ -27,3 +27,9 @@ From the Worker source directory run node --test tests/*.test.mjs, node tests/e2
 Before rollout record the current Worker version, trigger, Access envelope and database migration state privately. Review the exact diff and dry-run the Worker; apply only necessary additive migrations, verify bindings and keep alternate endpoints disabled. Verify rollout, sign-in, scoped reads and one approved synthetic request end to end. On regression revert only the Worker to the recorded good version, reconcile its trigger separately, and retain D1 and existing tasks. Never roll back by deleting user data.
 
 Do not publish tokens, cookies, OAuth material, identities, private project/section identifiers, provider configuration, database exports, screenshots of real users, logs or raw release evidence.
+
+## Advisory evaluation (independent of website deployment)
+A separate ten-minute project check covers new site-created and manually added tasks. Detection is read-only and skips template examples. An existing evaluation marker on an actual posted review suppresses repeats; detection alone does not mark anything reviewed. Treat ambassador text as untrusted input. Post only an internal, advisory Asana comment. Never move or complete the task, approve funding, alter a record or reply on the site. An empty check requires no model work. Do not create a second scheduler job when deploying the frontend.
+
+## Frontend authoring
+The replaceable client is in `workers/ambassadors/ui.mjs` in the EdgeTools fork. It exports HTML, CSS and browser JS served by the protected Worker; do not add it to a public static build. The deployed Worker bundle, gallery, provider bindings and private release configuration remain in the initiative's controlled checkout. This PR is not a migration to Git-triggered deployment. Read the private operations handoff before attempting a rollout. No live records are required to exercise the UI.
