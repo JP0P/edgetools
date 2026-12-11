@@ -5,7 +5,6 @@ import { join, relative, resolve } from 'node:path'
 import test from 'node:test'
 
 import supportStaffWorker from '../worker/support-staff.js'
-import { build } from '../scripts/build.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const keyholeRoot = resolve(repositoryRoot, 'apps', 'keyhole')
@@ -56,11 +55,16 @@ test('Keyhole route gets a narrow connect-src; other Support routes keep the def
   assert.doesNotMatch(home.headers.get('Content-Security-Policy'), /connect-src|unsafe-inline/)
 })
 
-test('Keyhole is built only into the protected Support Staff output and linked from it', async () => {
-  const { mainOutput, supportOutput, supportStaffOutput } = await build()
-  await readFile(resolve(supportStaffOutput, 'keyhole', 'index.html'))
-  await assert.rejects(readFile(resolve(mainOutput, 'keyhole', 'index.html')))
-  await assert.rejects(readFile(resolve(supportOutput, 'keyhole', 'index.html')))
-  const home = await readFile(resolve(supportStaffOutput, 'index.html'), 'utf8')
+test('Keyhole is copied only into the protected Support Staff output and linked from it', async () => {
+  // Static check on purpose: calling build() here would race site-contract.test.mjs, which also
+  // rebuilds dist/ in a parallel test process. check-links.mjs verifies the built link target in CI.
+  const buildScript = await readFile(resolve(repositoryRoot, 'scripts', 'build.mjs'), 'utf8')
+  const copies = buildScript.match(/resolve\(repositoryRoot, 'apps', 'keyhole'\)[^\n]*/g) ?? []
+  assert.equal(copies.length, 1)
+  assert.match(copies[0], /resolve\(supportStaffOutput, 'keyhole'\)/)
+  const home = await readFile(resolve(repositoryRoot, 'apps', 'support-staff', 'index.html'), 'utf8')
   assert.match(home, /href="https:\/\/support\.edgetools\.app\/staff\/keyhole\/"/)
+  for (const page of ['apps/hub/index.html', 'apps/support/index.html', 'apps/staff/index.html']) {
+    assert.doesNotMatch(await readFile(resolve(repositoryRoot, page), 'utf8'), /keyhole/i, page)
+  }
 })
